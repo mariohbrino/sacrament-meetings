@@ -21,8 +21,12 @@ const dmMono = DM_Mono({
 const wardName: string = "Garden Park 1st";
 
 export const metadata: Metadata = {
-  title: `${wardName} | Sacrament Meeting`,
+  title: {
+    default: `${wardName} | Sacrament Meeting`,
+    template: `%s | ${wardName} | Sacrament Meeting`,
+  },
   description: "Schedule and details for sacrament meetings",
+  metadataBase: new URL("https://sacrament-meetings-hazel-nu.vercel.app/"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

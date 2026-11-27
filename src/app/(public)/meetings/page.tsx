@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -10,6 +11,10 @@ import type { PaginationResponse } from "@/types/pagination.type";
 import { getBaseUrl } from "@/utils/base-url.util";
 import { PAGINATION_LIMITS } from "@/utils/pagination.util";
 import { paginationSchema } from "@/validations/pagination.validate";
+
+export const metadata: Metadata = {
+  title: "Meetings",
+};
 
 interface PageProps {
   searchParams: Promise<{ page?: string; query?: string; limit?: string }>;
