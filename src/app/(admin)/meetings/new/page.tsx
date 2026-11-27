@@ -1,8 +1,13 @@
 import { auth } from "@/auth";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import MeetingCreateForm from "@/components/meeting-create-form";
+
+export const metadata: Metadata = {
+  title: "Create Meeting",
+};
 
 export default async function NewMeetingPage() {
   await connection();

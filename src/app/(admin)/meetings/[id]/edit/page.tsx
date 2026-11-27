@@ -1,11 +1,16 @@
-import { auth } from "@/auth";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import z from "zod";
 
+import { auth } from "@/auth";
 import MeetingEditForm from "@/components/meeting-edit-form";
 import type { SacramentMeeting } from "@/types/meeting.type";
 import { getBaseUrl } from "@/utils/base-url.util";
+
+export const metadata: Metadata = {
+  title: "Edit Meeting",
+};
 
 const idSchema = z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().positive());
 
