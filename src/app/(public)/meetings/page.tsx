@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -40,7 +41,7 @@ const getMeetingData = async (searchParams: Promise<{ page?: string; query?: str
 };
 
 export default async function MeetingsPage({ searchParams }: PageProps) {
-  const response = await getMeetingData(searchParams);
+  const [response, session] = await Promise.all([getMeetingData(searchParams), auth()]);
   let meetings: PaginationResponse = {
     data: [],
     total: 0,
@@ -57,11 +58,13 @@ export default async function MeetingsPage({ searchParams }: PageProps) {
     <div className="mx-auto w-full max-w-7xl grow p-6">
       <main className="flex flex-col gap-6">
         <h1 className="text-2xl font-bold">Upcoming Meetings</h1>
-        <div className="flex w-full justify-end">
-          <Link href="/meetings/new" className="text-blue-500 hover:underline">
-            Create Meeting
-          </Link>
-        </div>
+        {session?.user && (
+          <div className="flex w-full justify-end">
+            <Link href="/meetings/new" className="text-blue-500 hover:underline">
+              Create Meeting
+            </Link>
+          </div>
+        )}
         <Search focus />
         <Suspense fallback={<MeetingCardPlaceholder />}>
           <div className="flex w-full flex-col gap-4">

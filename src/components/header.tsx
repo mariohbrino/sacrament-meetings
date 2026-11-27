@@ -1,61 +1,66 @@
-"use client";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-import { Suspense, useSyncExternalStore } from "react";
-
+import { AuthControls } from "@/components/auth-controls";
 import NavLink from "@/components/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type NavLink = {
   href: string;
   label: string;
+  requireAuth: boolean;
 };
 
 const navLinks: NavLink[] = [
-  { href: "/", label: "Home" },
-  { href: "/meetings", label: "Meetings" },
+  { href: "/", label: "Home", requireAuth: false },
+  { href: "/meetings", label: "Meetings", requireAuth: false },
 ];
 
-const emptySubscribe = () => () => {};
+const NavItem = async ({ href, label, requireAuth }: { href: string; label: string; requireAuth: boolean }) => {
+  if (requireAuth) {
+    await connection();
+    const { auth } = await import("@/auth");
+    const session = await auth();
 
-const getCurrentDate = () =>
-  new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+    if (!session) {
+      return null;
+    }
+  }
 
-const getServerDate = () => "";
+  return (
+    <li key={href}>
+      <NavLink
+        href={href}
+        activeStyle="font-bold"
+        className="text-black hover:text-gray-600 dark:text-white dark:hover:text-gray-200"
+      >
+        {label}
+      </NavLink>
+    </li>
+  );
+};
 
 export default function Header({ wardName }: { wardName: string }) {
-  const currentDate: string = useSyncExternalStore(emptySubscribe, getCurrentDate, getServerDate);
-
   return (
     <header className="border-border bg-secondary sticky top-0 z-50 border-b">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4">
         <div className="text-foreground flex flex-col text-xl font-bold">
           <span>{wardName}</span>
-          <span className="text-sm font-normal">{currentDate || "\u00A0"}</span>
         </div>
         <div className="flex items-center space-x-4">
-          <nav className="space-x-4" aria-label="Main Navigation">
-            <ul className="flex space-x-4">
-              <Suspense fallback={<li>Loading...</li>}>
-                {navLinks.map(({ href, label }, index) => (
-                  <li key={index}>
-                    <NavLink
-                      href={href}
-                      activeStyle="font-bold"
-                      className="text-foreground hover:text-muted-foreground"
-                    >
-                      {label}
-                    </NavLink>
-                  </li>
+          <Suspense fallback={<span role="status">Loading...</span>}>
+            <nav className="space-x-4">
+              <ul className="flex space-x-4">
+                {navLinks.map(({ href, label, requireAuth }) => (
+                  <Suspense key={href} fallback={null}>
+                    <NavItem href={href} label={label} requireAuth={requireAuth} />
+                  </Suspense>
                 ))}
-              </Suspense>
-            </ul>
-          </nav>
-          <ThemeToggle />
+              </ul>
+            </nav>
+            <ThemeToggle />
+            <AuthControls />
+          </Suspense>
         </div>
       </div>
     </header>

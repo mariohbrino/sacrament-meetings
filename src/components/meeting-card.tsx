@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { auth } from "@/auth";
 import { meetingBadges } from "@/components/meeting-badges";
 import { RemoveButton } from "@/components/meeting-remove";
 import type { MeetingType } from "@/types/meeting.type";
@@ -15,7 +16,7 @@ interface MeetingCardProps {
   actions?: boolean;
 }
 
-export const MeetingCard = ({
+export const MeetingCard = async ({
   id,
   date,
   meetingType,
@@ -25,6 +26,7 @@ export const MeetingCard = ({
   actions = false,
 }: MeetingCardProps) => {
   const badge = meetingBadges[meetingType];
+  const session = await auth();
 
   return (
     <div className="border-border bg-foreground/10 flex flex-col rounded-4xl border-2 p-0.5">
@@ -52,7 +54,7 @@ export const MeetingCard = ({
           </Link>
         )}
       </article>
-      {actions && (
+      {session?.user && actions && (
         <div className="flex justify-between px-4 py-3">
           <Link href={`${link}/edit`} className="text-foreground hover:underline">
             Edit

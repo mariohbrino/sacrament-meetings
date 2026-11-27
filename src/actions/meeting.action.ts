@@ -4,12 +4,21 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { auth } from "@/auth";
 import { createMeetingModal } from "@/models/meeting.model";
 import { database } from "@/services/database.service";
 import { MeetingType, SacramentMeetingState } from "@/types/meeting.type";
 import { idSchema, meetingSchema } from "@/validations/meeting.validate";
 
+async function requireOwnerSession() {
+  const session = await auth();
+  if (!session?.user) throw new Error("Not authenticated");
+  return session;
+}
+
 export const create = async (_prevState: SacramentMeetingState, formData: FormData): Promise<SacramentMeetingState> => {
+  await requireOwnerSession();
+
   const values = {
     date: formData.get("date") as string,
     meetingType: formData.get("meetingType") as MeetingType,
@@ -73,6 +82,8 @@ export const update = async (
   meetingId: number,
   formData: FormData,
 ): Promise<SacramentMeetingState> => {
+  await requireOwnerSession();
+
   const values = {
     date: formData.get("date") as string,
     meetingType: formData.get("meetingType") as MeetingType,
@@ -132,6 +143,8 @@ export const update = async (
 };
 
 export async function remove(meetingId: number): Promise<void> {
+  await requireOwnerSession();
+
   const validated = await idSchema.safeParseAsync(meetingId);
   if (!validated.success) {
     throw new Error("Invalid meeting ID");

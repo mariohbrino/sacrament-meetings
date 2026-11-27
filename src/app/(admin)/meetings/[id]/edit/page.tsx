@@ -1,4 +1,6 @@
-import { notFound } from "next/navigation";
+import { auth } from "@/auth";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import z from "zod";
 
 import MeetingEditForm from "@/components/meeting-edit-form";
@@ -29,6 +31,13 @@ const fetchMeetingById = async (id: string) => {
 };
 
 export default async function EditMeetingPage({ params }: RouteParams) {
+  await connection();
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect("/login");
+  }
+
   const { id } = await params;
   const meeting = await fetchMeetingById(id);
 
